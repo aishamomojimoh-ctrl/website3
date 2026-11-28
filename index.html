@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WanderCast — Weather &amp; travel, anywhere</title>
+  <meta name="description" content="Search any city for its forecast, local time, and the best places to visit. WanderCast blends weather and travel in one calm view.">
+  <meta name="theme-color" content="#eef6ff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070d18'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%237dd3fc' stroke-width='2'/%3E%3Cpath d='M42 22 27 27 22 42 37 37Z' fill='%2360a5fa'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="day" data-weather="clear">
+  <div class="sky" aria-hidden="true">
+    <div class="sky__gradient"></div>
+    <div class="stars" id="stars"></div>
+    <div class="orb orb--sun"></div>
+    <div class="orb orb--moon"></div>
+    <div class="clouds">
+      <div class="cloud cloud--1"></div>
+      <div class="cloud cloud--2"></div>
+      <div class="cloud cloud--3"></div>
+      <div class="cloud cloud--4"></div>
+    </div>
+    <div class="weather-fx" id="weatherFx"></div>
+  </div>
+
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <linearGradient id="routeGradient" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#2563eb"/>
+        <stop offset=".55" stop-color="#38bdf8"/>
+        <stop offset="1" stop-color="#7dd3fc"/>
+      </linearGradient>
+    </defs>
+    <symbol id="icon-sun" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="7.5" fill="currentColor"/>
+      <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M24 4.5v6M24 37.5v6M4.5 24h6M37.5 24h6M10.3 10.3l4.2 4.2M33.5 33.5l4.2 4.2M37.7 10.3l-4.2 4.2M14.5 33.5l-4.2 4.2"/>
+      </g>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 48 48">
+      <path d="M40.5 28.2A17.5 17.5 0 0 1 19.8 7.5 17.5 17.5 0 1 0 40.5 28.2Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-cloud" viewBox="0 0 48 48">
+      <path d="M14.5 38h19.8a8.7 8.7 0 0 0 .8-17.4 11.8 11.8 0 0 0-22.7 2.7A7.4 7.4 0 0 0 14.5 38Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-cloud-sun" viewBox="0 0 48 48">
+      <circle cx="16.5" cy="15.5" r="5.5" fill="currentColor"/>
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M16.5 4.5v3M16.5 23.5v3M5.5 15.5h3M24.5 15.5h3M8.7 7.7l2.1 2.1M22.2 21.2l2.1 2.1M24.3 7.7l-2.1 2.1M10.8 21.2l-2.1 2.1"/>
+      </g>
+      <path d="M19.5 39h14.7a7.3 7.3 0 0 0 .7-14.6 10 10 0 0 0-19.2 2.3A6.3 6.3 0 0 0 19.5 39Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-cloud-moon" viewBox="0 0 48 48">
+      <path d="M27.5 18.5A8.5 8.5 0 0 1 17 7.6a8.5 8.5 0 1 0 10.5 10.9Z" fill="currentColor"/>
+      <path d="M19.5 39h14.7a7.3 7.3 0 0 0 .7-14.6 10 10 0 0 0-19.2 2.3A6.3 6.3 0 0 0 19.5 39Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-rain" viewBox="0 0 48 48">
+      <path d="M14 28.5h20a7.4 7.4 0 0 0 .7-14.8A10.4 10.4 0 0 0 14.8 16 6.3 6.3 0 0 0 14 28.5Z" fill="currentColor"/>
+      <g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+        <path d="M17.5 34.5 15.5 40M25.5 34.5 23.5 40M33.5 34.5 31.5 40"/>
+      </g>
+    </symbol>
+    <symbol id="icon-snow" viewBox="0 0 48 48">
+      <path d="M14 27.5h20a7.4 7.4 0 0 0 .7-14.8A10.4 10.4 0 0 0 14.8 15 6.3 6.3 0 0 0 14 27.5Z" fill="currentColor"/>
+      <g fill="currentColor">
+        <circle cx="17" cy="36" r="1.9"/>
+        <circle cx="24" cy="41" r="1.9"/>
+        <circle cx="31" cy="36" r="1.9"/>
+        <circle cx="20.5" cy="44.5" r="1.4"/>
+        <circle cx="27.5" cy="44.5" r="1.4"/>
+      </g>
+    </symbol>
+    <symbol id="icon-storm" viewBox="0 0 48 48">
+      <path d="M14 26.5h20a7.4 7.4 0 0 0 .7-14.8A10.4 10.4 0 0 0 14.8 14 6.3 6.3 0 0 0 14 26.5Z" fill="currentColor"/>
+      <path d="M26 28.5 18.5 40h5.2L21 48l8.5-12h-5.4l2-7.5Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-fog" viewBox="0 0 48 48">
+      <path d="M14 26h20a7.4 7.4 0 0 0 .7-14.8A10.4 10.4 0 0 0 14.8 13.5 6.3 6.3 0 0 0 14 26Z" fill="currentColor"/>
+      <g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+        <path d="M8 33h32M12 39h24M16 45h16"/>
+      </g>
+    </symbol>
+    <symbol id="icon-wind" viewBox="0 0 48 48">
+      <g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+        <path d="M6 19h23a5 5 0 1 0-5-5"/>
+        <path d="M6 27h31a5 5 0 1 1-5 5"/>
+        <path d="M6 35h16"/>
+      </g>
+    </symbol>
+    <symbol id="icon-humidity" viewBox="0 0 48 48">
+      <path d="M24 5.5S36 19 36 28a12 12 0 0 1-24 0C12 19 24 5.5 24 5.5Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-sunrise" viewBox="0 0 48 48">
+      <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 36h38M9 42h30"/>
+        <path d="M24 30V12M17.5 18.5 24 12l6.5 6.5"/>
+        <path d="M12 28a12 12 0 0 1 24 0"/>
+      </g>
+    </symbol>
+    <symbol id="icon-sunset" viewBox="0 0 48 48">
+      <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 36h38M9 42h30"/>
+        <path d="M24 12v18M17.5 23.5 24 30l6.5-6.5"/>
+        <path d="M12 28a12 12 0 0 1 24 0"/>
+      </g>
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 48 48">
+      <circle cx="21" cy="21" r="12" fill="none" stroke="currentColor" stroke-width="2.6"/>
+      <path d="m30.5 30.5 10 10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 48 48">
+      <path d="M8 24h30M28 13l11 11-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 48 48">
+      <path d="M13 13l22 22M35 13 13 35" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-compass" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="2.4"/>
+      <path d="m32 16-4.5 11.5L16 32l4.5-11.5L32 16Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-plane" viewBox="0 0 48 48">
+      <path d="M4 20 44 24 4 28 10 24Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-pin" viewBox="0 0 48 48">
+      <path d="M24 43s14-12.5 14-23a14 14 0 0 0-28 0c0 10.5 14 23 14 23Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle cx="24" cy="20" r="4.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-external" viewBox="0 0 48 48">
+      <path d="M20 10H10v28h28V28M26 10h12v12M38 10 22 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-map" viewBox="0 0 48 48">
+      <path d="m6 12 12-4 12 4 12-4v28l-12 4-12-4-12 4V12Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M18 8v28M30 12v28" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="2.4"/>
+      <path d="M24 13v11l8 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header__inner">
+      <a class="brand" href="./" aria-label="WanderCast home">
+        <span class="brand__mark">
+          <svg class="icon" aria-hidden="true"><use href="#icon-compass"></use></svg>
+        </span>
+        <span class="brand__text">Wander<span>Cast</span></span>
+      </a>
+
+      <div class="search" id="search">
+        <form class="search__form" id="searchForm" role="search" autocomplete="off">
+          <label class="sr-only" for="cityInput">Search for a city</label>
+          <svg class="icon search__icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          <input
+            class="search__input"
+            id="cityInput"
+            type="text"
+            placeholder="Search any city…"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="suggestions"
+            aria-activedescendant=""
+            spellcheck="false"
+          >
+          <button class="search__clear" id="clearSearch" type="button" aria-label="Clear search" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+          <button class="search__submit" type="submit" aria-label="Search for a city">
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+          </button>
+        </form>
+        <ul class="suggestions" id="suggestions" role="listbox" aria-label="City suggestions" hidden></ul>
+      </div>
+
+      <div class="unit-toggle" role="group" aria-label="Temperature unit">
+        <button class="unit-toggle__btn is-active" type="button" data-unit="c" aria-pressed="true">°C</button>
+        <button class="unit-toggle__btn" type="button" data-unit="f" aria-pressed="false">°F</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="notice" id="notice" role="alert" hidden>
+        <svg class="icon notice__icon" aria-hidden="true"><use href="#icon-cloud"></use></svg>
+        <p class="notice__text" id="noticeText"></p>
+        <button class="notice__retry" id="noticeRetry" type="button">Try again</button>
+      </div>
+    </div>
+
+    <section class="hero container" aria-labelledby="cityName">
+      <div class="hero__top">
+        <div class="hero__place">
+          <p class="eyebrow">Local forecast</p>
+          <h1 class="hero__city" id="cityName">Paris</h1>
+          <p class="hero__country" id="cityCountry">France</p>
+        </div>
+        <div class="hero__clock" aria-live="off">
+          <p class="clock__time" id="localTime">--:--:--</p>
+          <p class="clock__date" id="localDate">—</p>
+          <p class="clock__zone" id="localZone">—</p>
+        </div>
+      </div>
+
+      <div class="hero__grid">
+        <div class="card hero__current">
+          <div class="current__temp">
+            <span id="currentTemp">--</span><span class="deg">°</span>
+          </div>
+          <div class="current__icon" id="currentIcon" aria-hidden="true">
+            <svg class="icon"><use href="#icon-cloud-sun"></use></svg>
+          </div>
+          <div class="current__condition">
+            <p id="currentCondition">Loading the sky…</p>
+            <p class="current__feels" id="currentFeels">—</p>
+          </div>
+          <dl class="current__stats">
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#icon-humidity"></use></svg>Humidity</dt>
+              <dd id="statHumidity">—</dd>
+            </div>
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#icon-wind"></use></svg>Wind</dt>
+              <dd id="statWind">—</dd>
+            </div>
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#icon-sunrise"></use></svg>Sunrise</dt>
+              <dd id="statSunrise">—</dd>
+            </div>
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#icon-sunset"></use></svg>Sunset</dt>
+              <dd id="statSunset">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="card hero__route" aria-hidden="true">
+          <svg class="route__contours" viewBox="0 0 400 320" fill="none">
+            <path d="M-20 60c70-40 150 40 220 0s150-20 220 20" stroke="currentColor" stroke-width="1"/>
+            <path d="M-20 110c70-40 150 40 220 0s150-20 220 20" stroke="currentColor" stroke-width="1"/>
+            <path d="M-20 160c70-40 150 40 220 0s150-20 220 20" stroke="currentColor" stroke-width="1"/>
+            <path d="M-20 210c70-40 150 40 220 0s150-20 220 20" stroke="currentColor" stroke-width="1"/>
+            <path d="M-20 260c70-40 150 40 220 0s150-20 220 20" stroke="currentColor" stroke-width="1"/>
+          </svg>
+          <svg class="route" viewBox="0 0 420 300" fill="none">
+            <path id="routePath" class="route__glow" d="M52 232c58-10 62-78 128-80 54-2 62 52 108 28 44-23 52-96 90-124"/>
+            <path class="route__path" d="M52 232c58-10 62-78 128-80 54-2 62 52 108 28 44-23 52-96 90-124"/>
+            <circle class="route__dot" cx="52" cy="232" r="4"/>
+            <circle class="route__dot" cx="288" cy="180" r="3" opacity=".7"/>
+            <circle class="route__dot" cx="378" cy="56" r="4"/>
+            <g class="route__plane">
+              <circle r="10" fill="currentColor" opacity=".14"/>
+              <path d="M-10-5 10 0-10 5-5 0Z" fill="currentColor"/>
+              <animateMotion dur="16s" repeatCount="indefinite" rotate="auto">
+                <mpath href="#routePath"/>
+              </animateMotion>
+            </g>
+          </svg>
+          <p class="route__label">
+            <svg class="icon" aria-hidden="true"><use href="#icon-compass"></use></svg>
+            Your next stop
+          </p>
+          <div>
+            <p class="route__city" id="routeCity">Paris</p>
+            <p class="route__hint" id="routeHint">A calm forecast is waiting</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" aria-labelledby="hourlyTitle">
+      <div class="section__head">
+        <div>
+          <p class="eyebrow">Next 24 hours</p>
+          <h2 id="hourlyTitle">Hourly forecast</h2>
+        </div>
+        <p class="section__note">Local time in the city</p>
+      </div>
+      <div class="hourly" id="hourly" role="list" aria-label="Hourly forecast" tabindex="0" aria-busy="true"></div>
+    </section>
+
+    <section class="section container" aria-labelledby="dailyTitle">
+      <div class="section__head">
+        <div>
+          <p class="eyebrow">The week ahead</p>
+          <h2 id="dailyTitle">7-day forecast</h2>
+        </div>
+        <p class="section__note" id="dailyNote">Highs, lows, and rain chance</p>
+      </div>
+      <div class="daily" id="daily" role="list" aria-label="Seven day forecast" aria-busy="true"></div>
+    </section>
+
+    <section class="section container" aria-labelledby="placesTitle">
+      <div class="section__head">
+        <div>
+          <p class="eyebrow">Around the city</p>
+          <h2 id="placesTitle">Top places to visit</h2>
+        </div>
+        <p class="section__note" id="placesNote">Nearby highlights, from Wikipedia</p>
+      </div>
+      <div class="places" id="places" aria-busy="true"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <span class="brand__mark brand__mark--small">
+          <svg class="icon" aria-hidden="true"><use href="#icon-compass"></use></svg>
+        </span>
+        <p>WanderCast <span>·</span> Weather meets wanderlust.</p>
+      </div>
+      <p class="footer__credits">
+        Data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+        and <a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>.
+        Built for slow mornings and long walks.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
